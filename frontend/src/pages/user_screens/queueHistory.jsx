@@ -129,7 +129,7 @@ function QueueHistory() {
 
   function getOutcome(event) {
     if (event === "SERVED") return "Fulfilled";
-    if (event === "LEFT") return "Left queue";
+    if (event === "CANCELED") return "Left queue";
     if (event === "JOINED") return "Joined";
     return event;
   }
