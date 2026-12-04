@@ -6,6 +6,7 @@
 const history = require("../services/history");
 const notification = require("../services/notification");
 const { createQueueService } = require("../services/queueService");
+const { computeBestTimes } = require("../services/bestTime");
 
 // const queue = createQueueService({
 //   onNotify: (n) => {
@@ -108,6 +109,11 @@ async function getNotifications(req, res) {
     await notification.getNotifications(req.params.userId)
   );
 }
+// Suggests the days/hours with the shortest historical waits.
+async function getBestTimes(req, res) {
+  const served = await history.getServedWaits();
+  res.status(200).json(computeBestTimes(served, new Date()));
+}
 
 module.exports = {
   joinQueue,
@@ -118,5 +124,5 @@ module.exports = {
   serveNext,
   getHistory,
   getNotifications,
-
+  getBestTimes,
 };

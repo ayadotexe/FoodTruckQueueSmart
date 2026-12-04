@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import "./UserDashboard.css";
 import NotificationBanner from "./notificationBanner";
 import { getCurrentUserId } from "../../currentUser";
+import BestTimeCard from "./BestTimeCard";
 
 // mock data for the truck (pickup info and now serving belong to other modules)
 const MOCK_TRUCK = {
@@ -115,6 +116,10 @@ function UserDashboard() {
             "Checking the line..."
           )}
         </p>
+        {/* smart estimate: why this number */}
+        {summary && summary.estimateNote && (
+          <p className="estimate-note">{summary.estimateNote}</p>
+        )}
       </header>
 
       {error && (
@@ -127,9 +132,12 @@ function UserDashboard() {
       <section className="queue-card" aria-labelledby="queue-heading">
         <h2 id="queue-heading">Your Queue Status</h2>
         <p role="status">{status}</p>
-        {inQueue && (
+                {inQueue && (
           <p>
             Estimated wait: <strong>{myStatus.estimatedWaitMinutes} minutes</strong>
+            {myStatus.estimateNote && (
+              <span className="estimate-note"> {myStatus.estimateNote}</span>
+            )}
           </p>
         )}
 
@@ -149,7 +157,7 @@ function UserDashboard() {
           </button>
         </div>
       </section>
-
+      {!inQueue && <BestTimeCard />}
       {/* active services */}
       <section aria-labelledby="services-heading">
         <h2 id="services-heading">Active Services</h2>
