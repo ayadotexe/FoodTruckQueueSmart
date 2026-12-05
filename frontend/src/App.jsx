@@ -11,7 +11,6 @@ import JoinQueue from "./pages/user_screens/JoinQueue";
 import QueueStatus from "./pages/user_screens/QueueStatus";
 import QueueHistory from "./pages/user_screens/queueHistory";
 import UserMenu from "./pages/user_screens/user_viewMenu";
-import UserCart from "./pages/user_screens/user_cart";
 import UserViewOrder from "./pages/user_screens/ViewOrder";
 import Notifications from "./pages/user_screens/Notifications";
 // admin
@@ -37,103 +36,103 @@ function App() {
 
                     {/* User routes */}
                     <Route
-                        path="/user-dash"
-                        element={
-                            <ProtectedRoute allowedRole="user">
-                                <UserDashboard />
-                            </ProtectedRoute>
-                        }
+                      path="/user-dash"
+                      element={
+                        <ProtectedRoute allowedRole="user">
+                          <UserDashboard />
+                        </ProtectedRoute>
+                      }
                     />
 
                     <Route
-                        path="/join-queue"
-                        element={
-                            <ProtectedRoute allowedRole="user">
-                                <JoinQueue />
-                            </ProtectedRoute>
-                        }
+                      path="/join-queue"
+                      element={
+                        <ProtectedRoute allowedRole="user">
+                          <JoinQueue />
+                        </ProtectedRoute>
+                      }
                     />
 
                     <Route
-                        path="/queue-status"
-                        element={
-                            <ProtectedRoute allowedRole="user">
-                                <QueueStatus />
-                            </ProtectedRoute>
-                        }
+                      path="/queue-status"
+                      element={
+                        <ProtectedRoute allowedRole="user">
+                          <QueueStatus />
+                        </ProtectedRoute>
+                      }
                     />
 
                     <Route
-                        path="/queue-history"
-                        element={
-                            <ProtectedRoute allowedRole="user">
-                                <QueueHistory />
-                            </ProtectedRoute>
-                        }
+                      path="/queue-history"
+                      element={
+                        <ProtectedRoute allowedRole="user">
+                          <QueueHistory />
+                        </ProtectedRoute>
+                      }
                     />
 
                     <Route
-                        path="/menu"
-                        element={
-                            <ProtectedRoute allowedRole="user">
-                                <UserMenu />
-                            </ProtectedRoute>
-                        }
+                      path="/menu"
+                      element={
+                        <ProtectedRoute allowedRole="user">
+                          <UserMenu />
+                        </ProtectedRoute>
+                      }
                     />
 
-                    <Route
-                        path="/cart"
-                        element={
-                            <ProtectedRoute allowedRole="user">
-                                <UserCart />
-                            </ProtectedRoute>
-                        }
-                    />
+          <Route
+            path="/order"
+            element={
+              <ProtectedRoute allowedRole="user">
+                <UserViewOrder />
+              </ProtectedRoute>
+            }
+          />
 
                     {/* Admin routes */}
                     <Route
-                        path="/admin-dash"
-                        element={
-                            <ProtectedRoute allowedRole="admin">
-                                <AdminDashboard />
-                            </ProtectedRoute>
-                        }
+                      path="/admin-dash"
+                      element={
+                        <ProtectedRoute allowedRole="admin">
+                          <AdminDashboard />
+                        </ProtectedRoute>
+                      }
                     />
 
                     <Route
-                        path="/admin-history"
-                        element={
-                            <ProtectedRoute allowedRole="admin">
-                                <ViewHistory />
-                            </ProtectedRoute>
-                        }
+                      path="/admin-history"
+                      element={
+                        <ProtectedRoute allowedRole="admin">
+                          <ViewHistory />
+                        </ProtectedRoute>
+                      }
                     />
 
                     <Route
-                        path="/admin-menu"
-                        element={
-                            <ProtectedRoute allowedRole="admin">
-                                <ViewMenu />
-                            </ProtectedRoute>
-                        }
+                      path="/admin-menu"
+                      element={
+                        <ProtectedRoute allowedRole="admin">
+                          <ViewMenu />
+                        </ProtectedRoute>
+                      }
                     />
 
                     <Route
-                        path="/admin-queue"
-                        element={
-                            <ProtectedRoute allowedRole="admin">
-                                <ViewQueue />
-                            </ProtectedRoute>
-                        }
+                      path="/admin-queue"
+                      element={
+                        <ProtectedRoute allowedRole="admin">
+                          <ViewQueue />
+                        </ProtectedRoute>
+                      }
                     />
 
                     <Route
-                        path="/admin-order"
-                        element={
-                            <ProtectedRoute allowedRole="admin">
-                                <ViewOrder />
-                            </ProtectedRoute>
-                        }
+                      path="/admin-order"
+                      element={
+                        <ProtectedRoute allowedRole="admin">
+                          <ViewOrder />
+                        </ProtectedRoute>
+                      }
                     />
 
                     <Route

@@ -28,6 +28,23 @@
   margin-bottom: 24px;
 }
 
+.queue-status .status-top-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+
+.queue-status .status-top-bar .profile-icon.profile-menu {
+  position: relative !important;
+  top: auto !important;
+  left: auto !important;
+}
+
+.queue-status .status-top-bar .back-button {
+  margin: 0;
+}
+
 .queue-status h1 {
   align-self: center;
   margin: 0;

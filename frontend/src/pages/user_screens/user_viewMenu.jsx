@@ -142,10 +142,9 @@ function UserViewMenu() {
                             </div>
                         )}
                     </div>
-
-                    <div className="icon-container" onClick={() => navigate('/cart')}>
-                        <img src={cartIcon} alt="Cart" className="clickable-icon" />
-                        {cart.length > 0 && <span className="cart-badge">{cart.length}</span>}
+                    <div className="icon-container" onClick={() => navigate("/join-queue")}>
+                    <img src={cartIcon} alt="Cart" className="clickable-icon" />
+                    {cart.length > 0 && <span className="cart-badge">{cart.length}</span>}
                     </div>
                 </div>
 

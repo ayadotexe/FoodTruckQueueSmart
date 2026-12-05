@@ -1,34 +1,9 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import "./JoinQueue.css";
 import { getCurrentUserId } from "../../currentUser";
 import { useCart } from "../../context/CartContext";
-
-// mock order (matches the View Order mockup)
-// prepMinutes = how long one order of this item takes to make
-// (ordersAhead is no longer used; the backend works out the wait)
-
-// DELETE LATER
-// const MOCK_ORDER = [
-//   {
-//     id: 1,
-//     name: "Tacos al pastor",
-//     quantity: 5,
-//     addOns: ["salsa verde", "jalapeños"],
-//     price: 1.4, // per item
-//     ordersAhead: 2,
-//     prepMinutes: 3,
-//   },
-//   {
-//     id: 2,
-//     name: "Bottled coke",
-//     quantity: 1,
-//     addOns: [],
-//     price: 1.34,
-//     ordersAhead: 0,
-//     prepMinutes: 0,
-//   },
-// ];
+import ProfileMenu from "../../components/ProfileMenu";
+import "./JoinQueue.css";
 
 const ordinal = (n) => {
   const s = ["th", "st", "nd", "rd"];
@@ -38,74 +13,62 @@ const ordinal = (n) => {
 
 function JoinQueue() {
   const navigate = useNavigate();
+  const { cart, removeFromCart, clearCart } = useCart();
 
-  // DELETE LATER
-  // const [items, setItems] = useState(MOCK_ORDER); 
-
-  const { cart, clearCart } = useCart();
-
-  const [items, setItems] = useState(() =>
-      cart.map((item) => ({
-          ...item,
-          addOns: item.selectedAddons || [],
-          prepMinutes: item.expectedDuration,
-      }))
-  );
-
-  const [placed, setPlaced] = useState(false); // true = order placed, in the queue
-  const [queueInfo, setQueueInfo] = useState(null); // backend response: position + estimated wait
+  const [placed, setPlaced] = useState(false);
+  const [placedItems, setPlacedItems] = useState([]);
+  const [queueInfo, setQueueInfo] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  const total = items
-    .reduce((sum, i) => sum + i.price * i.quantity, 0)
+  // Show live cart before checkout, or the snapshot of what was ordered after
+  const displayItems = placed ? placedItems : cart;
+
+  const total = displayItems
+    .reduce((sum, item) => sum + Number(item.price) * item.quantity, 0)
     .toFixed(2);
 
-  // const handleRemove = (id) => {
-  //   setItems(items.filter((i) => i.id !== id));
-  //   setError("");
-  // };
-
   const handleRemove = (indexToRemove) => {
-    setItems((previousItems) =>
-        previousItems.filter((_, index) => index !== indexToRemove)
-    );
+    removeFromCart(indexToRemove);
     setError("");
   };
 
-  // validation: you can't join the queue with an empty order
   const handlePlaceOrder = async () => {
     if (!getCurrentUserId()) {
       setError("Please log in before joining the queue.");
       return;
     }
 
-    if (items.length === 0) {
+    if (cart.length === 0) {
       setError("Add at least one item before placing your order.");
       return;
     }
+
     setError("");
     setLoading(true);
     try {
       const res = await fetch("/api/queue/join", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
+        body: JSON.stringify({
           userId: getCurrentUserId(),
-          items: items.map((i) => ({
+          items: cart.map((i) => ({
             menuItemId: i.id,
             quantity: i.quantity,
           })),
         }),
       });
+
       const data = await res.json();
       if (!res.ok) {
         setError(data.error || "Could not join the queue.");
         return;
       }
+
+      setPlacedItems(cart);
       setQueueInfo(data);
       setPlaced(true);
-      clearCart(); // added by aya
+      clearCart();
     } catch {
       setError("Could not reach the server. Is the backend running?");
     } finally {
@@ -121,14 +84,16 @@ function JoinQueue() {
         `/api/queue/leave/${encodeURIComponent(getCurrentUserId())}`,
         { method: "DELETE" }
       );
-      // 404 means we're already not in the queue, so just reset the screen
+
       if (!res.ok && res.status !== 404) {
         const data = await res.json();
         setError(data.error || "Could not leave the queue.");
         return;
       }
+
       setPlaced(false);
       setQueueInfo(null);
+      setPlacedItems([]);
     } catch {
       setError("Could not reach the server. Is the backend running?");
     } finally {
@@ -137,15 +102,16 @@ function JoinQueue() {
   };
 
   return (
-    <div className="join-queue">
-      <header className="join-header">
-        <button type="button" className="back-button" onClick={() => navigate(-1)}>
-          ← back
+    <div className="dashboard cart-page">
+      <header className="menu-header">
+        <ProfileMenu />
+        <button className="back-button" onClick={() => navigate(-1)}>
+          &#x2190; back
         </button>
-        <h1>{placed ? "You're in the queue" : "Place your order"}</h1>
       </header>
 
-      {/* after the order is placed */}
+      <h1>{placed ? "YOU'RE IN THE QUEUE" : "YOUR CART"}</h1>
+
       {placed && queueInfo && (
         <section className="confirm-card" aria-live="polite">
           <p className="label">You are</p>
@@ -158,92 +124,92 @@ function JoinQueue() {
         </section>
       )}
 
-      {/* the order */}
-      <section aria-labelledby="order-heading">
-        <h2 id="order-heading">Your order</h2>
-
-        {items.length === 0 ? (
-          <p className="empty">Your order is empty.</p>
-        ) : (
-          <ul className="order-list">
-            {/* {items.map((i) => (
-              <li key={i.id} className="order-item"> */}
-
-            {items.map((i, index) => (
-              <li key={i.cartItemId || index} className="order-item">
-                <div className="item-info">
-                  <span className="item-name">{i.name}</span>
-                  <span className="item-detail">quantity: {i.quantity}</span>
-                  <span className="item-detail">
-                    add-ons: {i.addOns.length ? i.addOns.join(", ") : "none"}
-                  </span>
-                </div>
-                <div className="item-side">
-                  <span className="item-price">
-                    ${(i.price * i.quantity).toFixed(2)}
-                  </span>
-                  {!placed && (
-                    <button
-                      type="button"
-                      className="link-button"
-                      // onClick={() => handleRemove(i.id)}
-                      onClick={() => handleRemove(index)}
-                      aria-label={`Remove ${i.name}`}
-                    >
-                      remove
-                    </button>
-                  )}
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
-
-        <p className="total">
-          Total <strong>${total}</strong>
-        </p>
-
-        {!placed && (
-          <button
-            type="button"
-            className="outline"
-            onClick={() => navigate("/menu")}
-          >
-            Add more items
-          </button>
-        )}
-      </section>
-
       {error && (
         <p className="error" role="alert">
           {error}
         </p>
       )}
 
-      {/* buttons at the bottom */}
-      <div className="join-buttons">
-        {!placed && (
-          <button type="button" onClick={handlePlaceOrder} disabled={loading}>
-            {loading ? "Placing order..." : "Place order & join queue"}
+      {!placed && displayItems.length === 0 ? (
+        <div className="empty-cart">
+          <p>Your cart is empty.</p>
+          <button className="outline" onClick={() => navigate("/menu")}>
+            Go to Menu
           </button>
-        )}
+        </div>
+      ) : (
+        <div className="cart-list">
+          {displayItems.map((item, index) => (
+            <div key={item.cartItemId || index} className="cart-item">
+              <div className="cart-item-details">
+                <span className="item-name">
+                  {item.quantity}x {item.name}
+                </span>
+                {item.selectedAddons && item.selectedAddons.length > 0 && (
+                  <span className="cart-addons">
+                    +{item.selectedAddons.join(", ")}
+                  </span>
+                )}
+                <span className="item-price">
+                  ${(Number(item.price) * item.quantity).toFixed(2)}
+                </span>
+              </div>
 
-        {placed && (
-          <>
-            <button type="button" onClick={() => navigate("/queue-status")}>
-              View queue status
-            </button>
-            <button
-              type="button"
-              className="outline"
-              onClick={handleLeave}
-              disabled={loading}
-            >
-              Leave queue
-            </button>
-          </>
-        )}
-      </div>
+              {!placed && (
+                <button
+                  type="button"
+                  className="remove-cart-btn"
+                  onClick={() => handleRemove(index)}
+                >
+                  Remove
+                </button>
+              )}
+            </div>
+          ))}
+
+          <div className="cart-total-section">
+            <h2>Total: ${total}</h2>
+
+            {!placed ? (
+              <div className="cart-actions">
+                <button
+                  type="button"
+                  className="outline add-more-btn"
+                  onClick={() => navigate("/menu")}
+                >
+                  Add more items
+                </button>
+                <button
+                  type="button"
+                  className="checkout-btn"
+                  onClick={handlePlaceOrder}
+                  disabled={loading}
+                >
+                  {loading ? "Placing order..." : "Place Order & Join Queue"}
+                </button>
+              </div>
+            ) : (
+              <div className="cart-actions">
+                <button
+                  type="button"
+                  className="checkout-btn"
+                  onClick={() => navigate("/queue-status")}
+                >
+                  View Queue Status
+                </button>
+                <button
+                  type="button"
+                  className="outline add-more-btn"
+                  onClick={handleLeave}
+                  disabled={loading}
+                >
+                  Leave Queue
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

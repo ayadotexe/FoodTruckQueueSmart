@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { getCurrentUserId } from "../../currentUser";
+import ProfileMenu from "../../components/ProfileMenu";
 import "./ViewOrder.css";
 
 function ViewOrder() {
@@ -72,6 +73,9 @@ function ViewOrder() {
   if (loading) {
     return (
       <div className="dashboard customer-view-order-page">
+        <header className="customer-order-header">
+          <ProfileMenu />
+        </header>
         <p>Loading your recent order...</p>
       </div>
     );
@@ -80,9 +84,15 @@ function ViewOrder() {
   if (error) {
     return (
       <div className="dashboard customer-view-order-page">
-        <button className="customer-back-button" onClick={() => navigate(-1)}>
-          &#x2190; Back
-        </button>
+        <header className="customer-order-header">
+          <ProfileMenu />
+          <button
+            className="customer-back-button"
+            onClick={() => navigate(-1)}
+          >
+            &#x2190; Back
+          </button>
+        </header>
         <p className="customer-order-error" role="alert">
           {error}
         </p>
@@ -93,9 +103,15 @@ function ViewOrder() {
   if (!order) {
     return (
       <div className="dashboard customer-view-order-page">
-        <button className="customer-back-button" onClick={() => navigate(-1)}>
-          &#x2190; Back
-        </button>
+        <header className="customer-order-header">
+          <ProfileMenu />
+          <button
+            className="customer-back-button"
+            onClick={() => navigate(-1)}
+          >
+            &#x2190; Back
+          </button>
+        </header>
         <h1>Your Recent Order</h1>
         <p>You don't have a recent order.</p>
       </div>
@@ -105,6 +121,7 @@ function ViewOrder() {
   return (
     <div className="dashboard customer-view-order-page">
       <header className="customer-order-header">
+        <ProfileMenu />
         <button
           className="customer-back-button"
           onClick={() => navigate(-1)}

@@ -1,222 +1,121 @@
-/* Colors and fonts come from variables.css. Do not redefine :root here. */
-
-.join-queue {
-  --disabled-bg: #e6e0d8;
-  --disabled-text: #9a9288;
-  --radius: 22px;
-}
-
-.join-queue {
-  box-sizing: border-box;
-  max-width: 430px;
-  min-height: 100vh;
-  margin: 0 auto;
-  padding: 24px 24px 48px;
-  background: var(--color-background);
-  color: var(--color-black);
-  font-family: var(--font-main);
-  text-align: center;
-}
-
-.join-queue .join-header {
+.cart-page {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 24px;
-  margin-bottom: 28px;
 }
 
-.join-queue h1 {
-  align-self: center;
+.cart-page .menu-header {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.cart-page .menu-header .profile-icon.profile-menu {
+  position: relative !important;
+  top: auto !important;
+  left: auto !important;
+}
+
+.cart-page .menu-header .back-button {
   margin: 0;
-  font-family: var(--font-title);
-  font-weight: 700;
-  font-size: 2.4rem;
-  line-height: 1.05;
-  text-transform: uppercase;
 }
 
-.join-queue h2 {
-  margin: 0 0 12px;
-  font-family: var(--font-title);
-  font-weight: 700;
-  font-size: 1.3rem;
-  text-transform: uppercase;
+.empty-cart {
+  text-align: center;
+  margin-top: 50px;
 }
 
-/* ---------- Confirmation card (after placing) ---------- */
-.join-queue .confirm-card {
-  margin-bottom: 32px;
-  padding: 24px 20px;
-  border: 2px solid var(--color-tan);
-  border-radius: 20px;
-  background: var(--color-white);
+.empty-cart p {
+  margin-bottom: 20px;
+  font-size: 18px;
+  color: #666;
 }
 
-.join-queue .label {
-  margin: 0;
-  font-family: var(--font-title);
-  font-weight: 700;
-  font-size: 1.5rem;
-  text-transform: uppercase;
+.cart-list {
+  margin-top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
 }
 
-.join-queue .position {
-  margin: 0;
-  font-family: var(--font-title);
-  font-weight: 700;
-  font-size: 4.5rem;
-  line-height: 1.1;
-  color: var(--color-red);
-}
-
-.join-queue .wait {
-  margin: 14px 0 0;
-  font-size: 0.95rem;
-}
-
-.join-queue .wait strong {
-  color: var(--color-red);
-}
-
-/* ---------- Order list ---------- */
-.join-queue .order-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  text-align: left;
-}
-
-.join-queue .order-item {
+.cart-item {
   display: flex;
   justify-content: space-between;
-  gap: 16px;
-  padding: 14px 4px;
-  border-bottom: 1px solid var(--color-tan);
+  align-items: center;
+  background: #fff;
+  padding: 15px;
+  border-radius: 12px;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+  border: 1px solid #eee;
+  gap: 15px;
 }
 
-.join-queue .item-info,
-.join-queue .item-side {
+.cart-item-details {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 5px;
+  text-align: left;
+  flex-grow: 1;
 }
 
-.join-queue .item-side {
+.cart-addons {
+  font-size: 12px;
+  color: #888;
+  font-style: italic;
+}
+
+.item-price {
+  font-weight: bold;
+  color: #4caf50;
+}
+
+.remove-cart-btn {
+  background-color: #d32f2f !important;
+  color: white !important;
+  border: none !important;
+  padding: 8px 16px !important;
+  border-radius: 8px !important;
+  cursor: pointer !important;
+  font-size: 14px !important;
+  width: auto !important;
+  flex-shrink: 0;
+  letter-spacing: normal !important;
+}
+
+.cart-total-section {
+  margin-top: 30px;
+  padding-top: 20px;
+  border-top: 2px solid #ccc;
+  display: flex;
+  flex-direction: column;
   align-items: flex-end;
+  gap: 15px;
 }
 
-.join-queue .item-name {
-  font-family: var(--font-title);
-  font-weight: 700;
-  font-size: 1.15rem;
-}
-
-.join-queue .item-detail {
-  font-size: 0.85rem;
-}
-
-.join-queue .item-price {
-  font-weight: 600;
-}
-
-.join-queue .empty {
-  margin: 8px 0 0;
-  color: var(--disabled-text);
-}
-
-.join-queue .total {
-  margin: 16px 0 20px;
-  font-family: var(--font-title);
-  font-weight: 700;
-  font-size: 1.4rem;
-  text-transform: uppercase;
-}
-
-.join-queue .total strong {
-  color: var(--color-red);
-}
-
-/* ---------- Messages ---------- */
-.join-queue .error {
-  margin: 16px 0 0;
-  color: var(--color-red);
-  font-weight: 600;
-  font-size: 0.95rem;
-}
-
-/* ---------- Buttons ---------- */
-.join-queue .join-buttons {
+.cart-actions {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  margin-top: 28px;
+  gap: 12px;
+  width: 100%;
 }
 
-.join-queue button {
+.add-more-btn {
   width: 100%;
-  padding: 16px 20px;
-  border: none;
-  border-radius: var(--radius);
-  background: var(--color-red);
-  color: var(--color-white);
-  font-family: var(--font-main);
-  font-size: 1.05rem;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: lowercase;
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-size: 16px;
   cursor: pointer;
 }
 
-.join-queue button:hover:not(:disabled) {
-  background: var(--color-red-hover);
-}
-
-.join-queue button:focus-visible {
-  outline: 3px solid var(--color-black);
-  outline-offset: 3px;
-}
-
-.join-queue button:disabled {
-  background: var(--disabled-bg);
-  color: var(--disabled-text);
-  cursor: not-allowed;
-}
-
-.join-queue .outline {
-  background: transparent;
-  color: var(--color-red);
-  border: 2px solid var(--color-red);
-}
-
-.join-queue .outline:hover:not(:disabled) {
-  background: var(--color-cream);
-}
-
-.join-queue .back-button {
-  width: auto;
-  padding: 10px 18px;
-  font-size: 0.95rem;
-}
-
-/* small text button next to each item */
-.join-queue .link-button {
-  width: auto;
-  padding: 2px 0;
-  background: none;
-  color: var(--color-red);
-  font-size: 0.85rem;
-  letter-spacing: 0;
-  text-decoration: underline;
-}
-
-.join-queue .link-button:hover:not(:disabled) {
-  background: none;
-  color: var(--color-red-hover);
-}
-
-@media (min-width: 600px) {
-  .join-queue {
-    padding-top: 48px;
-  }
+.checkout-btn {
+  background-color: #d32f2f;
+  color: white;
+  border: none;
+  padding: 15px 30px;
+  border-radius: 8px;
+  font-size: 18px;
+  font-weight: bold;
+  cursor: pointer;
+  width: 100%;
 }

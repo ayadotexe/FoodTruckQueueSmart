@@ -8,14 +8,23 @@
 .customer-order-header {
   display: flex;
   align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
   width: 100%;
   margin-bottom: 40px;
 }
 
+.customer-order-header .profile-icon.profile-menu {
+  position: relative !important;
+  top: auto !important;
+  left: auto !important;
+}
+
 .customer-back-button {
-  border: none;
-  background: none;
-  font-size: 1rem;
+  width: auto !important;
+  padding: 10px 18px;
+  margin: 0;
+  font-size: 0.95rem;
   cursor: pointer;
 }
 

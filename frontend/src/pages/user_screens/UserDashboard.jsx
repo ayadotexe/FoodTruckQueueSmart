@@ -4,6 +4,7 @@ import "./UserDashboard.css";
 import NotificationBanner from "./notificationBanner";
 import { getCurrentUserId } from "../../currentUser";
 import BestTimeCard from "./BestTimeCard";
+import ProfileMenu from "../../components/ProfileMenu";
 
 // mock data for the truck (pickup info and now serving belong to other modules)
 const MOCK_TRUCK = {
@@ -101,6 +102,7 @@ function UserDashboard() {
 
   return (
     <div className="dashboard">
+      <ProfileMenu />
 
       {/*<NotificationBanner message="You're getting close to the front of the queue!" />*/}
       <header className="dashboard-header">
@@ -134,7 +136,7 @@ function UserDashboard() {
       <section className="queue-card" aria-labelledby="queue-heading">
         <h2 id="queue-heading">Your Queue Status</h2>
         <p role="status">{status}</p>
-                {inQueue && (
+        {inQueue && (
           <p>
             Estimated wait: <strong>{myStatus.estimatedWaitMinutes} minutes</strong>
             {myStatus.estimateNote && (
@@ -148,7 +150,7 @@ function UserDashboard() {
             View Order
           </button>
           {/* joining means placing an order, so this goes to the place-order page */}
-          <button type="button" onClick={() => navigate("/join-queue")} disabled={inQueue}>
+          <button type="button" onClick={() => navigate("/menu")} disabled={inQueue}>
             Join Queue
           </button>
           <button type="button" onClick={handleLeave} disabled={!inQueue}>
