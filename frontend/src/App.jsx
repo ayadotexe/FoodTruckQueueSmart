@@ -12,7 +12,7 @@ import QueueStatus from "./pages/user_screens/QueueStatus";
 import QueueHistory from "./pages/user_screens/queueHistory";
 import UserMenu from "./pages/user_screens/user_viewMenu";
 import UserViewOrder from "./pages/user_screens/ViewOrder";
-import Notifications from "./pages/user_screens/Notifications";
+import Notifications from "./pages/user_screens/Notification";
 // admin
 import AdminDashboard from "./pages/admin_screens/adminDashboard";
 import ViewHistory from "./pages/admin_screens/paths/viewHistory";
