@@ -30,7 +30,12 @@ class ConflictError extends Error {
     this.status = 409;
   }
 }
-
+const {
+  computeAdjustment,
+  applyAdjustment,
+  describeAdjustment,
+  NO_ADJUSTMENT,
+} = require("./waitEstimator");
 const VALID_PRIORITIES = ["normal", "high"];
 
 function validateJoin({ userId, items, priority = "normal", notes = "" }) {
@@ -108,13 +113,37 @@ function createQueueService({ db = require("../config/db"), onNotify = () => {} 
 
   const prepTime = (entry) =>
     entry.items.reduce((sum, it) => sum + it.prepMinutes * it.quantity, 0);
-
-  function estimateWait(position, ordered) {
-    return ordered.slice(0, position - 1).reduce((sum, e) => sum + prepTime(e), 0);
+    // How fast the truck has really been, learned from recently served orders.
+  // If this query fails we fall back to plain menu times.
+  async function loadAdjustment(queueId) {
+    try {
+      const [rows] = await db.query(
+        `SELECT qe.entry_id AS id, qe.joined_at AS joinedAt, qe.finished_at AS finishedAt,
+                COALESCE(SUM(oi.prep_minutes * oi.quantity), 0) AS nominalMinutes
+           FROM QueueEntry qe
+           LEFT JOIN OrderItem oi ON oi.order_id = qe.order_id
+          WHERE qe.queue_id = ? AND qe.status = 'served' AND qe.finished_at IS NOT NULL
+          GROUP BY qe.entry_id, qe.joined_at, qe.finished_at
+          ORDER BY qe.finished_at DESC
+          LIMIT 50`,
+        [queueId]
+      );
+      return computeAdjustment(
+        rows.map((r) => ({
+          joinedAt: r.joinedAt,
+          finishedAt: r.finishedAt,
+          nominalMinutes: Number(r.nominalMinutes),
+        }))
+      );
+    } catch (err) {
+      console.error("Could not load wait history:", err.message);
+      return NO_ADJUSTMENT;
+    }
   }
 
-  function view(entry, ordered) {
+  function view(entry, ordered, adjustment = NO_ADJUSTMENT) {
     const position = ordered.findIndex((e) => e.id === entry.id) + 1;
+    const base = estimateWait(position, ordered);
     return {
       id: entry.id,
       userId: entry.userId,
@@ -123,8 +152,14 @@ function createQueueService({ db = require("../config/db"), onNotify = () => {} 
       notes: entry.notes,
       joinedAt: new Date(entry.joinedAt).toISOString(),
       position,
-      estimatedWaitMinutes: estimateWait(position, ordered),
+      baseWaitMinutes: base,
+      estimatedWaitMinutes: applyAdjustment(base, adjustment),
+      estimateConfidence: adjustment.confidence,
+      estimateNote: describeAdjustment(adjustment),
     };
+  }
+  function estimateWait(position, ordered) {
+    return ordered.slice(0, position - 1).reduce((sum, e) => sum + prepTime(e), 0);
   }
 
   async function notify(userId, entryId, type, message) {
@@ -209,7 +244,8 @@ function createQueueService({ db = require("../config/db"), onNotify = () => {} 
       }
 
       const ordered = await getWaiting(queue.queue_id);
-      const result = view(ordered.find((e) => e.id === entryId), ordered);
+      const adjustment = await loadAdjustment(queue.queue_id);
+      const result = view(ordered.find((e) => e.id === entryId), ordered, adjustment);
       await notify(
         data.userId,
         entryId,
@@ -238,14 +274,15 @@ function createQueueService({ db = require("../config/db"), onNotify = () => {} 
       const ordered = await getWaiting(queue_id);
       const entry = ordered.find((e) => e.userId === userId);
       if (!entry) throw new NotFoundError("User is not in the queue");
-      return view(entry, ordered);
+      return view(entry, ordered, await loadAdjustment(queue_id));
     },
 
     // Admin: current queue in serving order
     async getQueue() {
       const { queue_id } = await loadQueue();
       const ordered = await getWaiting(queue_id);
-      return ordered.map((e) => view(e, ordered));
+      const adjustment = await loadAdjustment(queue_id);
+      return ordered.map((e) => view(e, ordered, adjustment));
     },
 
     // Public: how busy the line is (for the user dashboard)
@@ -253,9 +290,14 @@ function createQueueService({ db = require("../config/db"), onNotify = () => {} 
     async getSummary() {
       const { queue_id } = await loadQueue();
       const ordered = await getWaiting(queue_id);
+            const adjustment = await loadAdjustment(queue_id);
+      const base = ordered.reduce((sum, e) => sum + prepTime(e), 0);
       return {
         count: ordered.length,
-        estimatedWaitMinutes: ordered.reduce((sum, e) => sum + prepTime(e), 0),
+        estimatedWaitMinutes: applyAdjustment(base, adjustment),
+        baseWaitMinutes: base,
+        estimateConfidence: adjustment.confidence,
+        estimateNote: describeAdjustment(adjustment),
       };
     },
 

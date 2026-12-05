@@ -196,9 +196,24 @@ if (q.includes("FROM QueueHistory WHERE history_id = ?")) {
     ),
   ];
 }
-
+        if (q.includes("qe.status = 'served' AND qe.finished_at IS NOT NULL")) {
+      const rows = state.entries
+        .filter((e) => e.queue_id === params[0] && e.status === "served" && e.finished_at)
+        .map((e) => ({
+          id: e.entry_id,
+          joinedAt: e.joined_at,
+          finishedAt: e.finished_at,
+          nominalMinutes: state.orderItems
+            .filter((it) => it.order_id === e.order_id)
+            .reduce((sum, it) => sum + it.prep_minutes * it.quantity, 0),
+        }))
+        .sort((a, b) => b.finishedAt - a.finishedAt)
+        .slice(0, 50);
+      return [rows];
+    }
     throw new Error(`FakeDb: unsupported query: ${q}`);
   }
+
 
   db.query = async (sql, params) => run(sql, params);
   db.execute = async (sql, params) => run(sql, params);
