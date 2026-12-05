@@ -27,5 +27,6 @@ router.get("/summary", controller.getSummary);
 router.get("/best-times", controller.getBestTimes);
 router.get("/", requireAdmin, controller.getQueue);
 router.post("/serve-next", requireAdmin, controller.serveNext);
+router.patch("/notifications/:userId/:notificationId/viewed", controller.markNotificationAsViewed);
 
 module.exports = router;

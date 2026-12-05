@@ -115,6 +115,17 @@ async function getBestTimes(req, res) {
   res.status(200).json(computeBestTimes(served, new Date()));
 }
 
+async function markNotificationAsViewed(req, res) {
+  const { userId, notificationId } = req.params;
+
+  const result = await notification.markAsViewed(
+    Number(notificationId),
+    userId
+  );
+
+  res.status(200).json(result);
+}
+
 module.exports = {
   joinQueue,
   leaveQueue,
@@ -125,4 +136,5 @@ module.exports = {
   getHistory,
   getNotifications,
   getBestTimes,
+  markNotificationAsViewed,
 };

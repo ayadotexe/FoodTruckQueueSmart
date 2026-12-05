@@ -192,7 +192,7 @@ function UserDashboard() {
         <ul>
           {notifications.length > 0 ? (
             notifications.slice(-5).reverse().map((n) => (
-              <li key={n.id} className="notification">
+              <li key={n.notification_id} className="notification">
                 {n.message}
               </li>
             ))
