@@ -47,6 +47,10 @@ function AdminDashboard() {
                 <Link to="/admin-history">
                     <button>view queue history</button>
                 </Link>
+
+                <Link to="/admin-reports">
+                    <button>reports</button>
+                </Link>
             </section>
         </div>
     );

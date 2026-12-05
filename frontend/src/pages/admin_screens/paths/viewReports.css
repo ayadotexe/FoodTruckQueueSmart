@@ -1,0 +1,81 @@
+.reports-page {
+  box-sizing: border-box;
+  max-width: 1200px;
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: 32px 24px;
+  background: var(--color-background, #fff8f0);
+  color: #000;
+  font-family: var(--font-main);
+}
+
+.reports-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+  margin: 24px 0;
+  padding: 0;
+  border: none;
+}
+
+.reports-filters label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.reports-page input,
+.reports-page select,
+.reports-page button {
+  padding: 10px 12px;
+  font: inherit;
+}
+
+.reports-page button {
+  border: none;
+  border-radius: 6px;
+  background: var(--color-red, #c00000);
+  color: white;
+  cursor: pointer;
+}
+
+.reports-page button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.reports-page li {
+  margin-bottom: 8px;
+}
+
+.reports-error {
+  color: #b30000;
+}
+
+.reports-table-wrap {
+  overflow-x: auto;
+}
+
+.reports-page table {
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+}
+
+.reports-page th,
+.reports-page td {
+  padding: 12px;
+  border: 1px solid #ccc;
+  text-align: left;
+  vertical-align: top;
+}
+
+.reports-page th {
+  background: #eee;
+}
+
+.reports-page small {
+  display: block;
+  margin-top: 5px;
+}
