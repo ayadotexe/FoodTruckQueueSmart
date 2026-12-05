@@ -15,11 +15,9 @@ import UserViewOrder from "./pages/user_screens/ViewOrder";
 import Notifications from "./pages/user_screens/Notification";
 // admin
 import AdminDashboard from "./pages/admin_screens/adminDashboard";
-import ViewHistory from "./pages/admin_screens/paths/viewHistory";
 import ViewMenu from "./pages/admin_screens/paths/viewMenu";
 import ViewQueue from "./pages/admin_screens/paths/viewQueue";
 import ViewOrder from "./pages/admin_screens/paths/viewOrder";
-import ViewStats from "./pages/admin_screens/paths/viewStats";
 import ViewReports from "./pages/admin_screens/paths/viewReports";
 
 import ProtectedRoute from "./components/ProtectedRoute";
@@ -100,15 +98,6 @@ function App() {
                     />
 
                     <Route
-                      path="/admin-history"
-                      element={
-                        <ProtectedRoute allowedRole="admin">
-                          <ViewHistory />
-                        </ProtectedRoute>
-                      }
-                    />
-
-                    <Route
                       path="/admin-menu"
                       element={
                         <ProtectedRoute allowedRole="admin">
@@ -133,15 +122,6 @@ function App() {
                           <ViewOrder />
                         </ProtectedRoute>
                       }
-                    />
-
-                    <Route
-                        path="/admin-stats"
-                        element={
-                            <ProtectedRoute allowedRole="admin">
-                                <ViewStats />
-                            </ProtectedRoute>
-                        }
                     />
 
                     <Route
