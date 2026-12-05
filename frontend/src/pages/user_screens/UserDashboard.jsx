@@ -103,24 +103,26 @@ function UserDashboard() {
     <div className="dashboard">
 
       {/*<NotificationBanner message="You're getting close to the front of the queue!" />*/}
-
       <header className="dashboard-header">
         <h1>Welcome back!</h1>
-        <p className="truck-wait">
-          {summary ? (
-            <>
-              {summary.count} {summary.count === 1 ? "person" : "people"} in line &middot; current wait:{" "}
-              <strong>{summary.estimatedWaitMinutes} minutes</strong>
-            </>
-          ) : (
-            "Checking the line..."
-          )}
-        </p>
-        {/* smart estimate: why this number */}
-        {summary && summary.estimateNote && (
-          <p className="estimate-note">{summary.estimateNote}</p>
-        )}
       </header>
+
+      <section className="wait-estimate-card">
+        <h2>Wait Estimate</h2>
+
+        {summary ? (
+          <>
+            <p>
+              <strong>{summary.estimatedWaitMinutes} minutes</strong>
+            </p>
+            <p>{summary.count} orders currently waiting.</p>
+            <p className="estimate-note">{summary.estimateNote}</p>
+          </>
+        ) : (
+          <p>Calculating estimated wait...</p>
+        )}
+      </section>
+
 
       {error && (
         <p className="error" role="alert">

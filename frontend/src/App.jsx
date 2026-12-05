@@ -13,6 +13,7 @@ import QueueHistory from "./pages/user_screens/queueHistory";
 import UserMenu from "./pages/user_screens/user_viewMenu";
 import UserCart from "./pages/user_screens/user_cart";
 import UserViewOrder from "./pages/user_screens/ViewOrder";
+import Notifications from "./pages/user_screens/Notifications";
 // admin
 import AdminDashboard from "./pages/admin_screens/adminDashboard";
 import ViewHistory from "./pages/admin_screens/paths/viewHistory";
@@ -158,6 +159,15 @@ function App() {
                         element={
                             <ProtectedRoute allowedRole="admin">
                                 <ViewReports />
+                            </ProtectedRoute>
+                        }
+                    />
+
+                    <Route
+                        path="/notifications"
+                        element={
+                            <ProtectedRoute allowedRole="user">
+                            <Notifications />
                             </ProtectedRoute>
                         }
                     />

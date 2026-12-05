@@ -103,3 +103,19 @@
 .customer-order-error {
   color: var(--color-red, #b30000);
 }
+
+.wait-estimate-card {
+  background: white;
+  border-radius: 12px;
+  padding: 20px;
+  margin: 20px 0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.wait-estimate-card h2 {
+  margin-top: 0;
+}
+
+.wait-estimate-card strong {
+  font-size: 28px;
+}
