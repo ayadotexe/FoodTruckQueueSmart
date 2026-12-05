@@ -1,120 +1,291 @@
-jest.mock('../services/history', () => ({
-    EVENTS: {
-        JOINED: 'JOINED',
-        LEFT: 'LEFT',
-        SERVED: 'SERVED'
-    },
+jest.mock("../services/queueService", () => ({
+  createQueueService: jest.fn(() => ({
+    joinQueue: jest.fn(),
+    leaveQueue: jest.fn(),
+    getStatus: jest.fn(),
+    getQueue: jest.fn(),
+    getSummary: jest.fn(),
+    serveNext: jest.fn(),
     getHistory: jest.fn(),
-    record: jest.fn()
+  })),
 }));
 
-jest.mock('../services/notification', () => ({
-    TYPES: {
-        JOINED: 'JOINED',
-        NEAR_FRONT: 'NEAR_FRONT',
-        SERVED: 'SERVED'
-    },
-    getNotifications: jest.fn(),
-    markAsViewed: jest.fn(),
-    notify: jest.fn()
+jest.mock("../services/notification", () => ({
+  getNotifications: jest.fn(),
+  notify: jest.fn(),
 }));
 
-jest.mock('../services/queueService', () => ({
-    createQueueService: jest.fn(() => ({
-        joinQueue: jest.fn(),
-        leaveQueue: jest.fn(),
-        getStatus: jest.fn(),
-        getQueue: jest.fn(),
-        getSummary: jest.fn(),
-        serveNext: jest.fn()
-    }))
+jest.mock("../services/history", () => ({
+  EVENTS: {
+    JOINED: "JOINED",
+    LEFT: "CANCELED",
+    SERVED: "SERVED",
+  },
+  record: jest.fn(),
+  getHistory: jest.fn(),
 }));
 
-const history = require('../services/history');
-const notification = require('../services/notification');
-const controller = require('../controllers/queueController');
+const { createQueueService } = require("../services/queueService");
+const notification = require("../services/notification");
+const history = require("../services/history");
+const controller = require("../controllers/queueController");
 
-const USER_ID = '11111111-1111-4111-8111-111111111111';
+const queue = createQueueService.mock.results[0].value;
+const onNotify = createQueueService.mock.calls[0][0].onNotify;
 
-function mockResponse() {
-    const res = {};
+const userId = "11111111-1111-4111-8111-111111111111";
 
-    res.status = jest.fn().mockReturnValue(res);
-    res.json = jest.fn().mockReturnValue(res);
+const joinBody = {
+  userId,
+  items: [{ menuItemId: 1, quantity: 2 }],
+};
 
-    return res;
+const cases = [
+  ["joinQueue", 201, [joinBody], { id: 1, userId, position: 1 }],
+  ["leaveQueue", 200, [userId], { message: "Left the queue" }],
+  ["getStatus", 200, [userId], { id: 1, userId, position: 2 }],
+  ["getQueue", 200, [], [{ id: 1, userId }]],
+  ["getSummary", 200, [], { count: 1, estimatedWaitMinutes: 10 }],
+  ["serveNext", 200, [], { id: 1, userId, status: "served" }],
+];
+
+function response() {
+  return {
+    status: jest.fn().mockReturnThis(),
+    json: jest.fn().mockReturnThis(),
+  };
+}
+
+function request() {
+  return {
+    body: joinBody,
+    params: { userId },
+  };
 }
 
 beforeEach(() => {
-    jest.clearAllMocks();
+  Object.values(queue).forEach((method) => method.mockReset());
+
+  notification.getNotifications.mockReset();
+  notification.notify.mockReset();
+
+  history.record.mockReset().mockResolvedValue(null);
+  history.getHistory.mockReset();
+
+  queue.getStatus.mockResolvedValue({
+    id: 1,
+    userId,
+    position: 2,
+  });
 });
 
-describe('History and Notification Controller', () => {
+describe("Queue controller", () => {
+  test.each(cases)(
+    "%s awaits its service and returns its result",
+    async (name, status, args, result) => {
+      queue[name].mockResolvedValueOnce(result);
+      const res = response();
 
-    test('gets history for the requested user', async () => {
-        const records = [
-            { history_id: 1, event: 'JOINED' }
-        ];
+      await controller[name](request(), res);
 
-        history.getHistory.mockResolvedValue(records);
+      expect(queue[name]).toHaveBeenCalledTimes(1);
+      expect(queue[name]).toHaveBeenCalledWith(...args);
+      expect(res.status).toHaveBeenCalledWith(status);
+      expect(res.json).toHaveBeenCalledWith(result);
 
-        const req = {
-            params: { userId: USER_ID }
-        };
+      if (name === "joinQueue") {
+        expect(history.record).toHaveBeenCalledWith(userId, {
+          entryId: 1,
+          event: "JOINED",
+          position: 1,
+        });
+      }
 
-        const res = mockResponse();
+      if (name === "leaveQueue") {
+        expect(history.record).toHaveBeenCalledWith(userId, {
+          entryId: 1,
+          event: "CANCELED",
+          position: 2,
+        });
+      }
 
-        await controller.getHistory(req, res);
+      if (name === "serveNext") {
+        expect(history.record).toHaveBeenCalledWith(userId, {
+          entryId: 1,
+          event: "SERVED",
+        });
+      }
+    }
+  );
 
-        expect(history.getHistory).toHaveBeenCalledWith(USER_ID);
-        expect(res.status).toHaveBeenCalledWith(200);
-        expect(res.json).toHaveBeenCalledWith(records);
-    });
+  test.each(cases)(
+    "%s propagates service errors to Express",
+    async (name) => {
+      const error = Object.assign(new Error("Service failed"), {
+        status: 409,
+      });
 
-    test('gets notifications for the requested user', async () => {
-        const records = [
-            { notification_id: 1, user_id: USER_ID, type: 'JOINED' }
-        ];
+      queue[name].mockRejectedValueOnce(error);
+      const res = response();
 
-        notification.getNotifications.mockResolvedValue(records);
+      await expect(
+        controller[name](request(), res)
+      ).rejects.toBe(error);
 
-        const req = {
-            params: { userId: USER_ID }
-        };
+      expect(history.record).not.toHaveBeenCalled();
+      expect(res.json).not.toHaveBeenCalled();
+    }
+  );
 
-        const res = mockResponse();
+  test.each(["joinQueue", "leaveQueue", "serveNext"])(
+    "%s propagates history write errors",
+    async (name) => {
+      const error = new Error("History could not be saved");
 
-        await controller.getNotifications(req, res);
+      queue[name].mockResolvedValueOnce({
+        id: 1,
+        userId,
+        position: 1,
+      });
 
-        expect(notification.getNotifications)
-            .toHaveBeenCalledWith(USER_ID);
+      history.record.mockRejectedValueOnce(error);
+      const res = response();
 
-        expect(res.status).toHaveBeenCalledWith(200);
-        expect(res.json).toHaveBeenCalledWith(records);
-    });
+      await expect(
+        controller[name](request(), res)
+      ).rejects.toBe(error);
 
-    test('marks a notification as viewed', async () => {
-        const result = {
-            message: 'Notification marked as viewed.'
-        };
+      expect(res.json).not.toHaveBeenCalled();
+    }
+  );
 
-        notification.markAsViewed.mockResolvedValue(result);
+  test("leaveQueue stops if the current entry cannot be retrieved", async () => {
+    const error = new Error("Queue entry unavailable");
+    queue.getStatus.mockRejectedValueOnce(error);
+    const res = response();
 
-        const req = {
-            params: {
-                userId: USER_ID,
-                notificationId: '5'
-            }
-        };
+    await expect(
+      controller.leaveQueue(request(), res)
+    ).rejects.toBe(error);
 
-        const res = mockResponse();
+    expect(queue.leaveQueue).not.toHaveBeenCalled();
+    expect(history.record).not.toHaveBeenCalled();
+    expect(res.json).not.toHaveBeenCalled();
+  });
 
-        await controller.markNotificationAsViewed(req, res);
+  test("getHistory returns database events in the page's format", async () => {
+    history.getHistory.mockResolvedValueOnce([
+      {
+        history_id: 7,
+        user_id: userId,
+        entry_id: 1,
+        queue_id: 1,
+        event: "CANCELED",
+        position: 2,
+        created_at: new Date("2026-11-07T12:00:00Z"),
+      },
+      {
+        history_id: 6,
+        user_id: userId,
+        entry_id: 1,
+        queue_id: 1,
+        event: "JOINED",
+        position: 2,
+        created_at: new Date("2026-11-07T11:00:00Z"),
+      },
+    ]);
 
-        expect(notification.markAsViewed)
-            .toHaveBeenCalledWith(5, USER_ID);
+    const res = response();
 
-        expect(res.status).toHaveBeenCalledWith(200);
-        expect(res.json).toHaveBeenCalledWith(result);
-    });
+    await controller.getHistory(request(), res);
+
+    expect(history.getHistory).toHaveBeenCalledWith(userId);
+    expect(queue.getHistory).not.toHaveBeenCalled();
+    expect(res.status).toHaveBeenCalledWith(200);
+    expect(res.json).toHaveBeenCalledWith([
+      {
+        id: 7,
+        userId,
+        entryId: 1,
+        queueId: 1,
+        event: "LEFT",
+        position: 2,
+        at: "2026-11-07T12:00:00.000Z",
+      },
+      {
+        id: 6,
+        userId,
+        entryId: 1,
+        queueId: 1,
+        event: "JOINED",
+        position: 2,
+        at: "2026-11-07T11:00:00.000Z",
+      },
+    ]);
+  });
+
+  test("getHistory returns an empty array when there are no events", async () => {
+    history.getHistory.mockResolvedValueOnce([]);
+    const res = response();
+
+    await controller.getHistory(request(), res);
+
+    expect(res.status).toHaveBeenCalledWith(200);
+    expect(res.json).toHaveBeenCalledWith([]);
+  });
+
+  test("getHistory propagates database errors", async () => {
+    const error = new Error("Database unavailable");
+    history.getHistory.mockRejectedValueOnce(error);
+    const res = response();
+
+    await expect(
+      controller.getHistory(request(), res)
+    ).rejects.toBe(error);
+
+    expect(res.json).not.toHaveBeenCalled();
+  });
+
+  test("getNotifications awaits the notification reader", async () => {
+    const rows = [{ id: 1, userId, message: "Order ready" }];
+    notification.getNotifications.mockResolvedValueOnce(rows);
+    const res = response();
+
+    await controller.getNotifications(request(), res);
+
+    expect(notification.getNotifications).toHaveBeenCalledWith(userId);
+    expect(res.status).toHaveBeenCalledWith(200);
+    expect(res.json).toHaveBeenCalledWith(rows);
+  });
+
+  test("getNotifications propagates reader errors", async () => {
+    const error = new Error("Database unavailable");
+    notification.getNotifications.mockRejectedValueOnce(error);
+    const res = response();
+
+    await expect(
+      controller.getNotifications(request(), res)
+    ).rejects.toBe(error);
+
+    expect(res.json).not.toHaveBeenCalled();
+  });
+
+  test("onNotify logs without saving a second notification", () => {
+    const event = {
+      userId,
+      type: "JOINED",
+      message: "Joined queue",
+    };
+
+    const log = jest.spyOn(console, "log").mockImplementation(() => {});
+
+    try {
+      onNotify(event);
+
+      expect(log).toHaveBeenCalledWith("[notification]", event);
+      expect(notification.notify).not.toHaveBeenCalled();
+    } finally {
+      log.mockRestore();
+    }
+  });
 });

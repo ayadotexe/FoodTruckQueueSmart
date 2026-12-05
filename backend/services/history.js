@@ -104,9 +104,20 @@ async function getHistory(userId) {
 
   return rows;
 }
-
+// Join/serve timestamps for every served entry, used by the best-time feature.
+async function getServedWaits() {
+  const [rows] = await db.execute(
+    `SELECT j.created_at AS joinedAt, s.created_at AS servedAt
+     FROM QueueHistory j
+     JOIN QueueHistory s
+       ON s.entry_id = j.entry_id AND s.event = 'SERVED'
+     WHERE j.event = 'JOINED'`
+  );
+  return rows;
+}
 module.exports = {
   EVENTS,
   record,
-  getHistory
+  getHistory,
+  getServedWaits
 };

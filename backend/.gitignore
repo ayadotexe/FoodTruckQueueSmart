@@ -2,4 +2,7 @@ node_modules/
 coverage/
 .DS_Store
 .env
-global-bundle.pem
+
+coverage/
+
+/config/global-bundle.pem
