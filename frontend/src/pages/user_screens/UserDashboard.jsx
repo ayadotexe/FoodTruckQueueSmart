@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import "./UserDashboard.css";
 import NotificationBanner from "./notificationBanner";
 import { CURRENT_USER_ID } from "../../currentUser";
+import ProfileMenu from "../../components/ProfileMenu";
 
 // mock data for the truck (pickup info and now serving belong to other modules)
 const MOCK_TRUCK = {
@@ -100,6 +101,7 @@ function UserDashboard() {
 
   return (
     <div className="dashboard">
+      <ProfileMenu />
 
       {/*<NotificationBanner message="You're getting close to the front of the queue!" />*/}
 

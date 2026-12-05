@@ -1,0 +1,57 @@
+.profile-icon.profile-menu {
+  position: fixed;
+  top: 20px;
+  right: 24px;
+  z-index: 1000;
+}
+
+.clickable-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  cursor: pointer;
+  object-fit: cover;
+  transition: transform 0.15s ease;
+}
+
+.clickable-icon:hover {
+  transform: scale(1.05);
+}
+
+.profile-dropdown {
+  position: absolute;
+  top: 50px;
+  right: 0;
+  min-width: 150px;
+  background-color: #ffffff;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+  padding: 10px 0;
+  text-align: left;
+}
+
+.dropdown-role {
+  padding: 6px 16px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: #333333;
+}
+
+.profile-dropdown hr {
+  border: none;
+  border-top: 1px solid #eeeeee;
+  margin: 6px 0;
+}
+
+.dropdown-action {
+  padding: 8px 16px;
+  font-size: 0.9rem;
+  color: #d9534f;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.dropdown-action:hover {
+  background-color: #f7f7f7;
+}

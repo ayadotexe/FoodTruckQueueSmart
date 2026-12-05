@@ -1,10 +1,11 @@
 import { useNavigate } from "react-router-dom";
 import { useCart } from "../../context/CartContext";
-import "./user_cart.css"; 
+import "./user_cart.css";
+import ProfileMenu from "../../components/ProfileMenu";
 
 function UserCart() {
     const navigate = useNavigate();
-    const { cart, removeFromCart, updateQuantity } = useCart();
+    const { cart, removeFromCart, updateQuantity, clearCart } = useCart();
 
     const calculateTotal = () => {
         return cart.reduce((total, item) => total + (Number(item.price) * item.quantity), 0);
@@ -13,15 +14,16 @@ function UserCart() {
     const handleCheckout = () => {
         if (cart.length === 0) return alert("Cart is empty!");
         
-        // This is where you will eventually send a POST request to your backend queue
+        // will eventually send a POST request to the backend queue
         alert("Order submitted to the queue!");
         clearCart();
-        navigate('/'); // Redirect back to dashboard
         navigate("/join-queue");
     };
 
     return (
         <div className="dashboard cart-page">
+            <ProfileMenu />
+
             <header className="menu-header">
                 <button className="back-button" onClick={() => navigate(-1)}>&#x2190; back</button>
             </header>

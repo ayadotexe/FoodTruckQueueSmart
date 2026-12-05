@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "./JoinQueue.css";
 import { CURRENT_USER_ID } from "../../currentUser";
+import ProfileMenu from "../../components/ProfileMenu";
 
 // mock order (matches the View Order mockup)
 // prepMinutes = how long one order of this item takes to make
@@ -112,6 +113,8 @@ function JoinQueue() {
 
   return (
     <div className="join-queue">
+      <ProfileMenu />
+
       <header className="join-header">
         <button type="button" className="back-button" onClick={() => navigate(-1)}>
           ← back

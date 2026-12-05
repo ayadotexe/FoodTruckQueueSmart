@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import "./QueueStatus.css";
 import { CURRENT_USER_ID } from "../../currentUser";
+import ProfileMenu from "../../components/ProfileMenu";
 
 const PICKUP_LOCATION = "Lot B, near the library"; // mock
 
@@ -106,6 +107,8 @@ function QueueStatus() {
 
   return (
     <div className="queue-status">
+      <ProfileMenu />
+
       <header className="status-header">
         <button type="button" className="back-button" onClick={() => navigate(-1)}>
           ← back

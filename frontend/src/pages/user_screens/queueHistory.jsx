@@ -1,8 +1,8 @@
-
 import { useState, useEffect, useMemo } from "react";
 import "./queueHistory.css";
 import { useNavigate } from "react-router-dom";
 import { getCurrentUserId } from "../../currentUser";
+import ProfileMenu from "../../components/ProfileMenu";
 
 const ROWS_PER_PAGE = 5;
 
@@ -136,6 +136,8 @@ function QueueHistory() {
 
   return (
     <main className="queue-history">
+      <ProfileMenu />
+
       <header className="queue-history-header">
         <h1>Queue History</h1>
 
@@ -146,14 +148,6 @@ function QueueHistory() {
             onClick={() => navigate("/user-dash")}
           >
             ← Back
-          </button>
-
-          <button
-            type="button"
-            className="logout-button"
-            onClick={() => navigate("/")}
-          >
-            Log Out
           </button>
         </div>
       </header>
