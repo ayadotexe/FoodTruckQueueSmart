@@ -11,7 +11,12 @@ const pool = mysql.createPool({
   user: process.env.DB_USER,
   password: process.env.DB_PASSWORD,
   database: process.env.DB_NAME,
-  ssl: { ca: fs.readFileSync(path.join(__dirname, 'global-bundle.pem')) },
+  ssl: {
+    ca: fs.readFileSync(
+      path.resolve(__dirname, '..', process.env.DB_SSL_CA)
+    ),
+    rejectUnauthorized: true,
+  },
   waitForConnections: true,
   connectionLimit: 10,
 });

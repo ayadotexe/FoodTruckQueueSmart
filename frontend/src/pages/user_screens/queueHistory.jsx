@@ -134,6 +134,11 @@ function QueueHistory() {
     return event;
   }
 
+  function handleLogout() {
+    sessionStorage.removeItem("currentUser");
+    navigate("/login");
+  }
+
   return (
     <main className="queue-history">
       <header className="queue-history-header">
@@ -151,7 +156,7 @@ function QueueHistory() {
           <button
             type="button"
             className="logout-button"
-            onClick={() => navigate("/")}
+            onClick={handleLogout}
           >
             Log Out
           </button>
